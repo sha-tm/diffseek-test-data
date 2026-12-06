@@ -32,6 +32,8 @@ pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 ```
 
+On a fresh Linux machine, use `pnpm exec playwright install --with-deps chromium` instead, so the system libraries Chromium needs come along.
+
 Live screenshots and baseline restore need a saved GitHub session. Use an account that can view the demo pull request.
 
 1. Open a browser that saves your GitHub session in a private temporary folder.
