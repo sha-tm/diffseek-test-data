@@ -1,4 +1,6 @@
 #!/usr/bin/env -S node --experimental-strip-types
+import './clear-debug.ts';
+
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 

@@ -1,6 +1,6 @@
 # DiffSeek store screenshots
 
-This tool makes four 1280 × 800 PNGs for the Chrome Web Store from the **Files changed** tab of the [Acme demo pull request](https://github.com/sha-tm/diffseek-test-data/pull/2). No LLM or agent is needed.
+This tool makes four 1280 × 800 PNGs for the Chrome Web Store from the **Files changed** tab of the [Acme demo pull request](https://github.com/sha-tm/diffseek-test-data/pull/2).
 
 | Shot | File | Caption |
 | --- | --- | --- |
@@ -11,7 +11,20 @@ This tool makes four 1280 × 800 PNGs for the Chrome Web Store from the **Files 
 
 ## Set up
 
-You’ll need Node.js 24, pnpm 10, and a built copy of the DiffSeek Chrome extension. From the root of this repository, run these commands to install the tool and the browser it uses.
+You’ll need Node.js 24 and pnpm 10. Run these commands in your [DiffSeek source checkout](https://github.com/n8v-guy/diffseek) to build the Chrome extension.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Set `EXTENSION_PATH` to the `.output/chrome-mv3` folder in that checkout. Replace the example path with yours.
+
+```sh
+export EXTENSION_PATH="/path/to/DiffSeek source/.output/chrome-mv3"
+```
+
+From the root of this demo repository, install the screenshot tool and its browser.
 
 ```sh
 cd store-screenshots
@@ -19,32 +32,29 @@ pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 ```
 
-Set `EXTENSION_PATH` to the built `.output/chrome-mv3` folder in your DiffSeek checkout. The default is `.output/chrome-mv3` relative to the folder you run from.
-
-```sh
-export EXTENSION_PATH=/path/to/diffseek/.output/chrome-mv3
-```
-
 Live screenshots and baseline restore need a saved GitHub session. Use an account that can view the demo pull request.
 
-1. Open a browser that can save your session to a Playwright storage-state JSON file.
+1. Open a browser that saves your GitHub session in a private temporary folder.
 
    ```sh
-   pnpm exec playwright codegen --save-storage="$HOME/diffseek-github-state.json" https://github.com/login
+   session_dir=$(mktemp -d) &&
+     export STORAGE_STATE="$session_dir/github-state.json" &&
+     (umask 077 && DEBUG= pnpm exec playwright open --save-storage="$STORAGE_STATE" https://github.com/login)
    ```
 
-2. Sign in to GitHub in the browser that opens. Open the demo pull request’s **Files changed** tab to check that you can see it, then close the browser to save the session.
-3. Keep the saved file private and out of Git. It contains your sign-in cookies. Point `STORAGE_STATE` at the file.
-
-   ```sh
-   export STORAGE_STATE="$HOME/diffseek-github-state.json"
-   ```
+2. Sign in to GitHub in the browser that opens. Open the demo pull request’s **Files changed** tab to check that you can see it, then close the browser to save the session. The saved file contains your sign-in cookies. Keep it private and out of Git.
 
 ## Run
 
 Run these commands from `store-screenshots/`.
 
-**Shot 1 changes the Viewed checkboxes on GitHub for the signed-in account.** The script restores the demo’s usual 12 of 82 viewed files afterwards.
+Before your first capture, set up the demo’s starting state. **This resets the signed-in account’s Viewed checkboxes on the Acme demo pull request.** It marks 12 of the 82 files as viewed and clears the rest.
+
+```sh
+BASELINE=1 pnpm store-screenshots
+```
+
+Shot 1 also changes those checkboxes. The script restores the starting state afterwards.
 
 Take all four shots.
 
@@ -62,12 +72,6 @@ Redraw the screenshots from the `capture-1.json` through `capture-4.json` files 
 
 ```sh
 REPLAY=1 pnpm store-screenshots
-```
-
-Restore the demo’s 12 of 82 viewed files and verify them one by one without taking screenshots.
-
-```sh
-BASELINE=1 pnpm store-screenshots
 ```
 
 The PNGs and capture JSON files land in `store-screenshots/screenshots/store/`. Set `SHOT_DIR` to use a different folder for both capture and replay.
